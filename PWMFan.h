@@ -166,6 +166,8 @@ namespace AOS
 
       void add(const char *jsonName, pin_size_t pin, bool activeLow); 
 
+      void add(const char *jsonName, pin_size_t pin, float offBelow, float minStart);
+
       bool has(pin_size_t pin) { return m.count(pin); };
       
       PWMFan& get(pin_size_t pin) { return m[pin]; };
