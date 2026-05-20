@@ -12,6 +12,15 @@
  * You should have received a copy of the GNU General Public License along 
  * with this program. If not, see <https://www.gnu.org/licenses/>.
  */
+
+ /** 
+  * AOS library for the 1602 and 2004 I2C LCDS 
+  * 
+  * Connection: 
+  * - SDA: GPIO4 
+  * - SCL: GPIO5
+  * - VCC: 5V
+  */
 #pragma once 
 #include <LiquidCrystal_I2C.h>
 #include <string.h>

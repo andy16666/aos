@@ -52,7 +52,7 @@ namespace AOS
 				this->sum = 0; 
 			}; 
 
-			void add(float value)
+			void add(T value)
 			{
 				window.push_back(value); 
 				if (count >= size)
@@ -70,6 +70,11 @@ namespace AOS
 				sum = 0; 
 			}
 
+			T getLast()
+			{ 
+				return count > 0 ? window.back() : 0; 
+			}
+
 			T getSum()
 			{
 				return sum; 
@@ -82,8 +87,28 @@ namespace AOS
 
 			T getAverageChange()
 			{
-				return window.back() - getAverage(); 
+				return count > 0 ? window.back() - getAverage() : 0; 
 			} 
+
+			int getCount()
+			{
+				return count; 
+			}
+
+			int getSize()
+			{
+				return size; 
+			}
+
+			bool isPopulated()
+			{
+				return count >= size; 
+			}
+
+			bool isEmpty()
+			{
+				return count == 0; 
+			}
 	}; 
 
 }
