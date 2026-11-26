@@ -19,7 +19,7 @@ using namespace AOS;
 using AOS::SimplicityAC; 
 using AOS::SimplicityACResponse; 
 
-volatile SimplicityACResponse* responseRef = 0; 
+volatile SimplicityACResponse* responseRef = 0;
 
 /**
  * Core 1: Parse the response from the air conditioner pointed to by responseRef; 
@@ -31,14 +31,9 @@ void SimplicityAC::parse()
     return; 
   }
 
-  //if(!TRYLOCK(acDataMutex))
-  //{
-    //return;
-  //}
-
   SimplicityACResponse *response = (SimplicityACResponse*)responseRef; 
   responseRef = nullptr; 
-  //UNLOCK( acDataMutex );
+
   delay(1); 
 
   if(response->isOK() && response->hasPayload())
@@ -53,6 +48,15 @@ bool SimplicityAC::execute(String params)
 {
   if (responseRef)
   {
+    return false; 
+  }
+
+  if (!pingTest())
+  {
+    if (isOffline())
+    {
+      state = AC_STATE_OFFLINE; 
+    }
     return false; 
   }
   
@@ -89,10 +93,8 @@ bool SimplicityAC::execute(String params)
     httpClient.end();
     delay(1); 
 
-    //LOCK( acDataMutex ); 
     responseRef = (volatile SimplicityACResponse*)response; 
     response = 0; 
-    //UNLOCK( acDataMutex );
     delay(1); 
   }
   else 
@@ -103,11 +105,8 @@ bool SimplicityAC::execute(String params)
   return success; 
 }
 
-void SimplicityACResponse::parse(SimplicityAC* acData)
+void SimplicityACResponse::parse(JsonDocument acOutput, SimplicityAC* acData)
 {
-  JsonDocument acOutput; 
-  deserializeJson(acOutput, getPayload().c_str());
-
   String command = acOutput["command"]; 
   String state = acOutput["state"]; 
   String fanState = acOutput["fanState"]; 

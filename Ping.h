@@ -33,11 +33,12 @@ namespace AOS
       int ttl; 
       
     public:
-      static PingStats stats; 
       static Ping pingGateway();
       static Ping pingIP(IPAddress ip);
+      static Ping pingHost(const char* hostname);
 
       Ping(IPAddress ip, uint8_t ttl);
+      Ping(const char* hostname, uint8_t ttl);
 
       bool isSuccessful()
       {

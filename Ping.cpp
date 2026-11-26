@@ -19,8 +19,6 @@ using namespace AOS;
 using AOS::PingStats; 
 using AOS::Ping; 
 
-PingStats Ping::stats = PingStats(); 
-
 Ping Ping::pingGateway()
 {
   return Ping::pingIP(WiFi.gatewayIP());
@@ -28,8 +26,13 @@ Ping Ping::pingGateway()
 
 Ping Ping::pingIP(IPAddress ip)
 {
-  Ping ping(ip, 64); 
-  Ping::stats.update(ping); 
+  Ping ping(ip, 64);  
+  return ping; 
+};
+
+Ping Ping::pingHost(const char* hostname)
+{
+  Ping ping(hostname, 64);  
   return ping; 
 };
 
@@ -53,6 +56,13 @@ Ping::Ping(IPAddress ip, uint8_t ttl)
   this->pingTimeMicroseconds = micros() - timeMicros; 
 };
 
+
+Ping::Ping(const char* hostname, uint8_t ttl) 
+{
+  unsigned long timeMicros = micros(); 
+  this->ttl = WiFi.ping(hostname, ttl); 
+  this->pingTimeMicroseconds = micros() - timeMicros; 
+};
 
 void PingStats::update(AOS::Ping& ping)
 {

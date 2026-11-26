@@ -29,11 +29,11 @@
 #include <WiFiNTP.h>
 #endif
 
-
-
 using namespace AOS; 
 #if defined(PICO_CYW43_SUPPORTED)
 using AOS::Ping; 
+using AOS::PingStats;
+AOS::PingStats gatewayPingStats; 
 #endif
 
 CPU cpu = CPU(); 
@@ -434,7 +434,7 @@ void task_updateHttpResponse()
   populateHttpResponse(document); 
   
 #if defined(PICO_CYW43_SUPPORTED)
-  Ping::stats.addStats("ping", document); 
+  gatewayPingStats.addStats("ping", document); 
 #endif
   document["freeHeapB"] = getFreeHeap(); 
   addUptimeStats("uptime", document); 
@@ -490,8 +490,9 @@ void task_testPing()
 {
 #if defined(PICO_CYW43_SUPPORTED)
   Ping ping = Ping::pingGateway(); 
+  gatewayPingStats.update(ping);
 
-  if (Ping::stats.getConsecutiveFailed() >= MAX_CONSECUTIVE_FAILED_PINGS)
+  if (gatewayPingStats.getConsecutiveFailed() >= MAX_CONSECUTIVE_FAILED_PINGS)
   {
     WPRINTLN("Reboot from task_testPing"); 
     numRebootsPingFailed++; 
